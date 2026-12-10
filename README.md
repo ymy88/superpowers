@@ -56,6 +56,7 @@ What changed against upstream superpowers:
 - **`ponytail-audit`** is new: a whole-repo quality audit, ranked, report only.
 - **`ponytail-debt`** is new: collects `shortcut:` comments into one ledger so a deferral cannot quietly become permanent.
 - **`requesting-code-review`** now carries ponytail's checklist and report format: correctness, risk, behavior under load, missing tests, speed, bloat. Findings are numbered, each says what it is, the problem, the fix, and what happens if skipped, and the report ends with a verdict line.
+- **The final and standalone code review runs four reviewers in parallel**, one per angle: correct (including whether each test would fail on a wrong implementation), security and performance, hidden traps (unwritten assumptions that fail silently), project rules and lean. The caller merges the four reports. This costs about four times the old single reviewer; the per-task review in subagent-driven development is unchanged.
 - **`ponytail-review`, `ponytail-gain`, `ponytail-help` are not carried over.** The review checklist lives inside the reviewer template now; the other two were a static benchmark card and a duplicate of the skill list.
 - **ponytail's test policy and its "a vague request gets the smallest version" rule are dropped.** Tests belong to `test-driven-development`; clarifying a request belongs to `brainstorming`.
 
