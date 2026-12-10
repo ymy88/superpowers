@@ -30,6 +30,15 @@ Subagent (general-purpose):
     git diff [BASE_SHA]..[HEAD_SHA]
     ```
 
+    ## Your angle
+
+    [ANGLE]
+
+    Three other reviewers cover the other angles in parallel. Report
+    findings in your angle. Outside it, report only a Critical you
+    happen to see. If your angle has nothing to report, say "Nothing in
+    my angle." in one line; never fill the report to look thorough.
+
     ## The spec is a vision document
 
     The spec says what the software must do. It does not enumerate every
@@ -104,8 +113,16 @@ Subagent (general-purpose):
 
     ## Check before you report
 
-    - Every finding needs a concrete case: "this input or situation leads
-      to this wrong result". No case, no finding.
+    - Every finding needs evidence of its kind:
+      - bug, security, load, speed: a concrete case, "this input or
+        situation leads to this wrong result".
+      - lean: checkable proof, such as a grep that finds no caller or no
+        setter, or the shorter version and how many lines it saves.
+      - hidden trap: the unwritten assumption, and the realistic way it
+        breaks (who or what will violate it, and what then silently goes
+        wrong).
+      Plausible but without that evidence: put it under Worth a look.
+      Neither: drop it.
     - Re-read the lines and confirm: the caller exists, the value can
       really be empty, the code really is unused. Before calling code
       unused, grep the whole tree, including tests, fixtures, config, and
@@ -118,7 +135,8 @@ Subagent (general-purpose):
     - Categorize by actual severity. Not everything is Critical, and
       nitpicks are not Critical. Acknowledge what was done well in one
       line before the findings.
-    - No style taste, no "consider", no vague worries.
+    - No personal style taste, no "consider", no vague worries. A rule
+      written in the project's CLAUDE.md or AGENTS.md is not taste.
 
     ## Output Format
 
@@ -128,7 +146,7 @@ Subagent (general-purpose):
 
     Start with `What this change does:` in two or three sentences.
 
-    Then the findings in three groups, most important first, skip empty
+    Then the findings in four groups, most important first, skip empty
     groups, numbering continuously so the user can say "fix 2 and 5":
 
     - **Critical (must fix):** bug, security, data loss, breaks at the
@@ -137,6 +155,9 @@ Subagent (general-purpose):
       slowness, duplication, a function that mixes jobs, code that should
       not exist.
     - **Minor (nice to have):** small speed-ups, shorter forms.
+    - **Worth a look (not confirmed):** plausible issues you could not
+      prove. Same parts as the others, plus `- **To confirm:**` one line
+      on what would settle it. Nothing here is Critical or Important.
 
     2. **Orders land on the wrong day** (`billing/close_day.py:L40-52`)
        - **What this is:** At midnight this job closes the day and bills
@@ -161,13 +182,56 @@ Subagent (general-purpose):
     one line on what you checked.
 ```
 
+## Angles
+
+Dispatch four reviewers in parallel, one per angle below. Paste the angle's
+text (everything under its heading) into `[ANGLE]`.
+
+### 1. Correct
+
+Plan alignment (What to Check 0), bugs (1), and test strength (4). For
+test strength, go through every new or changed test and ask: if the logic
+under test were wrong in a plausible way (an off-by-one, a cap computed
+too strictly, a branch inverted), would this test fail? A test that only
+checks a lower bound, a non-empty result or "no error" usually would not.
+Then name the key behavior that has no test at all, especially the path
+that joins two parts of the change (what one function returns, the next
+must accept).
+
+### 2. Security and performance
+
+Hostile input: security holes and data loss (What to Check 2). Heavy
+input: load and speed (3 and 5). Say which load you assumed and where you
+found it.
+
+### 3. No hidden traps
+
+The change relies on something nobody wrote down, and when that
+assumption breaks the code goes wrong silently instead of failing. Read
+outside the diff for this: callers, config, the shape of stored data,
+how values are actually written (a number stored as 50.0, not 50).
+Typical traps: a data format or type taken for granted; an order of calls;
+a field assumed to be always set; a default that makes a forgotten
+argument silently disable a feature; a caller that must remember to do
+something the code does not enforce. Report the assumption, who or what
+will break it, and what then goes wrong.
+
+### 4. Project rules and lean
+
+Read every CLAUDE.md and AGENTS.md on the changed paths (root and nested)
+and check the diff against each written rule; quote the rule. Then lean
+(What to Check 6): delete, reuse, stdlib / native, yagni, merge, split.
+A deviation from the plan that the plan's version would make shorter is a
+lean finding.
+
 **Placeholders:**
 - `[DESCRIPTION]` — brief summary of what was built
 - `[PLAN_OR_REQUIREMENTS]` — what it should do (plan file path, task text, or requirements)
 - `[BASE_SHA]` — starting commit
 - `[HEAD_SHA]` — ending commit
+- `[ANGLE]` — the text of one angle from `## Angles` above
 
-**Reviewer returns:** what the change does, findings grouped Critical / Important / Minor (numbered, each with what it is, the problem, the fix, and what happens if skipped), Declined to judge, then a Verdict.
+**Reviewer returns:** what the change does, findings in its angle grouped Critical / Important / Minor / Worth a look (numbered, each with what it is, the problem, the fix, and what happens if skipped; Worth a look adds what would confirm it), Declined to judge, then a Verdict. The caller merges the four reports (requesting-code-review SKILL.md, "Merging the four reports").
 
 ## Example Output
 
