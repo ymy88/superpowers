@@ -210,11 +210,13 @@ Subagent (general-purpose):
 
     Then `Declined to judge:` from above, if you set anything aside.
 
-    End with:
-    - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
+    End with these lines, in this order, with a blank line between them
+    so each renders as its own paragraph. The verdict is always the last
+    line:
     - `Lean: -<N> lines possible.` when lean findings exist.
     - `Not checked:` one line, if something mattered and you could not
       check it.
+    - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
 
     Nothing found and nothing set aside: `What this change does:`, then
     `Looks good. Ship.` and one line on what you checked. If the only
@@ -253,6 +255,7 @@ Minor
    - **Fix:** print `X of Y` every 500 files.
    - **If we skip it:** people interrupt a run that was fine.
 
-Verdict: fix 2 first.
 Lean: -12 lines possible.
+
+Verdict: fix 2 first.
 ```
