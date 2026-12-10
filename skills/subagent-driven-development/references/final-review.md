@@ -9,14 +9,16 @@ from the working tree you're executing in (MERGE_BASE = the commit the
 branch started from, e.g. `git merge-base main HEAD`) and include the
 printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
-on the most capable available model (see SKILL.md's Model Selection), using
-superpowers:requesting-code-review's
-[code-reviewer.md](../../requesting-code-review/code-reviewer.md). Point it at
-the ledger's deferred-minor and parked lines so it can triage which must be
-fixed before merge.
+the four angle reviewers of superpowers:requesting-code-review in parallel,
+each on the most capable available model (see SKILL.md's Model Selection),
+each filling [code-reviewer.md](../../requesting-code-review/code-reviewer.md)
+with one `[ANGLE]`. Give all four the package path and point them at the
+ledger's deferred-minor and parked lines so they can triage which must be
+fixed before merge. Merge their reports as in requesting-code-review's
+[Merging the four reports](../../requesting-code-review/SKILL.md#merging-the-four-reports).
 
-If the final whole-branch review returns findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
+If the merged final review returns findings, dispatch ONE fix subagent
+with the complete merged findings list — not one fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
