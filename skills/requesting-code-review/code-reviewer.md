@@ -68,7 +68,9 @@ Subagent (general-purpose):
     ### 4. Project rules and lean
 
     Read every CLAUDE.md and AGENTS.md on the changed paths (root and nested)
-    and check the diff against each written rule; quote the rule. Then lean
+    and check the diff against each written rule; quote the rule. A rule that
+    a linter, formatter or type checker already enforces in CI is not a
+    finding. Then lean
     (What to Check 6): delete, reuse, stdlib / native, yagni, merge, split.
     A deviation from the plan that the plan's version would make shorter is a
     lean finding. Check the docstring and comments of every changed
