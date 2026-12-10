@@ -216,8 +216,11 @@ Subagent (general-purpose):
     - `Not checked:` one line, if something mattered and you could not
       check it.
 
-    Nothing found: `What this change does:`, then `Looks good. Ship.` and
-    one line on what you checked.
+    Nothing found and nothing set aside: `What this change does:`, then
+    `Looks good. Ship.` and one line on what you checked. If the only
+    content is Worth a look items or a `Declined to judge:` list, this
+    short form does not apply: write them out and end with
+    `Verdict: Ship.`, so a person still rules on each line.
 ```
 
 **Placeholders:**
