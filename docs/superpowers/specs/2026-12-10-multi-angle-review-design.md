@@ -110,3 +110,27 @@ tests and the `None` default.
 
 - Exact wording of each `[ANGLE]` text and of the evidence rule.
 - Whether the merge is a short prompt section or a checklist in SKILL.md.
+
+## Outcome (2026-12-10): one reviewer, four passes
+
+Implemented as designed, then measured on MR !2021 at `6ff86e5` in a lean
+`claude -p` environment close to the CI review job (no MCP, no plugins, no
+user CLAUDE.md; project CLAUDE.md and CI review rules loaded):
+
+| Run | Cost | Wall time | Worth fixing found (of 7) |
+|---|---|---|---|
+| CI round 1 (native /code-review + ponytail) | $0.72 | n/a | 5 |
+| New rules, 4 reviewers + merge | $1.93 | 101 s | 5 |
+| New rules, 1 reviewer, run 1 | $0.63 | 80 s | 5 |
+| New rules, 1 reviewer, run 2 | $0.51 | 72 s | 5 |
+
+Both weak-test issues were found by the single reviewer in both runs. What
+four reviewers added over one were all "can skip" findings. The rule fixes
+did the work, not the split. So the dispatch went back to one reviewer, and
+the four angles became four passes inside `code-reviewer.md`. Single runs
+vary (each single run missed a different must-fix item); two runs are too
+few to estimate a miss rate.
+
+Also added after the test: angle 4 checks the docstring and comments of
+every changed function and of every function whose callers or arguments
+changed (both four-reviewer runs missed a stale docstring).
