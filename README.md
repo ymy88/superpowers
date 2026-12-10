@@ -4,6 +4,7 @@ Superpowers is a complete software development methodology for your coding agent
 
 ## Table of Contents
 
+- [This fork](#this-fork)
 - [How it works](#how-it-works)
 - [Commercial Services](#commercial-services)
 - [Getting Started](#installation)
@@ -44,6 +45,31 @@ After you've signed off on the design, your agent puts together an implementatio
 Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan you put together.
 
 There's a bunch more to it, but that's the core of the system. And because the skills trigger automatically, you don't need to do anything special. Your coding agent just has Superpowers.
+
+## This fork
+
+This is a personal fork of [obra/superpowers](https://github.com/obra/superpowers). It adds the code-size rules and the reviewer checklist from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), and gives every job exactly one owning skill so two skills never contradict each other.
+
+What changed against upstream superpowers:
+
+- **`ponytail`** is new: an always-on bias toward the smallest change that fully works. On Pi it is injected as a prompt section on every turn; set `PONYTAIL_RULES=off` to disable it without uninstalling the package. On other harnesses it loads as a skill.
+- **`ponytail-audit`** is new: a whole-repo quality audit, ranked, report only.
+- **`ponytail-debt`** is new: collects `shortcut:` comments into one ledger so a deferral cannot quietly become permanent.
+- **`requesting-code-review`** now carries ponytail's checklist and report format: correctness, risk, behavior under load, missing tests, speed, bloat. Findings are numbered, each says what it is, the problem, the fix, and what happens if skipped, and the report ends with a verdict line.
+- **`ponytail-review`, `ponytail-gain`, `ponytail-help` are not carried over.** The review checklist lives inside the reviewer template now; the other two were a static benchmark card and a duplicate of the skill list.
+- **ponytail's test policy and its "a vague request gets the smallest version" rule are dropped.** Tests belong to `test-driven-development`; clarifying a request belongs to `brainstorming`.
+
+One owner per job:
+
+| Job | Owning skill |
+|---|---|
+| Clarify a vague request and get approval | `brainstorming` |
+| Write the failing test first | `test-driven-development` |
+| How much code to write | `ponytail` |
+| Dispatch a reviewer, and what the reviewer checks | `requesting-code-review` |
+| Audit the whole repo | `ponytail-audit` |
+
+Both projects are MIT licensed. Attribution is in [NOTICE](NOTICE). The ponytail commit vendored into this fork, and the command that refreshes it, are in [VENDORED.md](VENDORED.md).
 
 ## Commercial Services
 
@@ -354,11 +380,16 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **writing-plans** - Detailed implementation plans
 - **executing-plans** - Inline plan execution: one context, one final review
 - **dispatching-parallel-agents** - Concurrent subagent workflows
-- **requesting-code-review** - Pre-review checklist
+- **requesting-code-review** - Dispatch a reviewer, and the checklist and report format it uses
 - **receiving-code-review** - Responding to feedback
 - **using-git-worktrees** - Parallel development branches
 - **finishing-a-development-branch** - Merge/PR decision workflow
 - **subagent-driven-development** - Fast iteration with two-stage review (spec compliance, then code quality)
+
+**Code size**
+- **ponytail** - The smallest change that fully solves the task; always-on rules for keeping the code lean
+- **ponytail-audit** - Whole-repo quality audit, ranked, report only
+- **ponytail-debt** - Harvest `shortcut:` comments into one ledger
 
 **Meta**
 - **writing-skills** - Create new skills following best practices (includes testing methodology)

@@ -62,11 +62,11 @@ HEAD_SHA=$(git rev-parse HEAD)
   HEAD_SHA: 3df7661
 
 [Subagent returns]:
-  Strengths: Clean architecture, real tests
-  Issues:
-    Important: Missing progress indicators
-    Minor: Magic number (100) for reporting interval
-  Assessment: Ready to proceed
+  What this change does: ...
+  Important
+  1. **Missing progress indicators** (`indexer.ts:L130`)
+     - What this is: ... Problem: ... Fix: ... If we skip it: ...
+  Verdict: fix 1 first.
 
 You: [Fix progress indicators]
 [Continue to Task 3]

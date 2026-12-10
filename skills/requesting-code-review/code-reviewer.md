@@ -60,95 +60,105 @@ Subagent (general-purpose):
     verdict counts for nothing. If the diff feels too large for one
     pass, review it in passes yourself and say so in your report.
 
-    ## What to Check
+    ## Understand first
 
-    **Plan alignment:**
-    - Does the implementation match the plan / requirements?
-    - Are deviations justified improvements, or problematic departures?
-    - Is all planned functionality present?
+    Read the diff, then the code it touches: callers of every changed
+    function, the functions it calls, the tests, the README. Trace the real
+    flow: where data comes in, what is stored, what goes out. A change can
+    break code it does not touch: when a signature, return value or behavior
+    changes, grep every caller. Find the expected load in the repo (README,
+    deploy config) and say which load you assumed.
 
-    **Code quality:**
-    - Clean separation of concerns?
-    - Proper error handling?
-    - Type safety where applicable?
-    - DRY without premature abstraction?
-    - Edge cases handled?
+    ## What to Check, in this order
 
-    **Architecture:**
-    - Sound design decisions?
-    - Reasonable scalability and performance?
-    - Security concerns?
-    - Integrates cleanly with surrounding code?
+    Correct, safe, holds under load, tested, fast, lean. Lean ranks last
+    here because a bug outranks a long line, but every extra line still
+    gets read, tested and fixed later.
 
-    **Testing:**
-    - Tests verify real behavior, not mocks?
-    - Edge cases covered?
-    - Integration tests where they matter?
-    - All tests passing?
+    0. **Plan alignment:** does the implementation match the plan?
+       Are deviations justified improvements or problematic departures?
+       Is all planned functionality present?
+    1. **Bug:** wrong result, crash, missed edge case (empty, zero, last
+       item, rounding, time zones), a caller broken by the change, a fix
+       applied in one caller while the shared function stays broken.
+    2. **Risk:** security holes (injection, weak randomness, secrets,
+       missing checks on input from users), data loss (errors swallowed,
+       writes in the wrong order, no transaction).
+    3. **Scale:** fine for one user, wrong for many: check-then-write races,
+       the same work done by every process, memory or lists that only grow,
+       a query per item, O(n^2) on big input, per-process state that must
+       be shared.
+    4. **Missing test:** risky new logic (a branch, a parser, money,
+       security, data writes, a bug fix) with no test that fails when it
+       breaks. One good test, not coverage.
+    5. **Speed:** big slowdowns are problems. Small wins are suggestions.
+    6. **Lean:** code that should not exist or should be smaller.
+       - delete: dead code, unused options, speculative features
+       - reuse: the repo already has this helper (name the path)
+       - stdlib / native: the standard library or platform already does it
+       - yagni: abstraction with one implementation, config nobody sets
+       - merge: near-copies that must change together
+       - split: one function doing several unrelated jobs. Split by job,
+         never by line count, and never into helpers that exist only to
+         make a function shorter.
 
-    **Production readiness:**
-    - Migration strategy if schema changed?
-    - Backward compatibility considered?
-    - Documentation complete?
-    - No obvious bugs?
+    ## Check before you report
 
-    ## Calibration
-
-    Categorize issues by actual severity. Not everything is Critical.
-    Acknowledge what was done well before listing issues — accurate praise
-    helps the implementer trust the rest of the feedback.
-
-    If you find significant deviations from the plan, flag them specifically
-    so the implementer can confirm whether the deviation was intentional.
-    If you find issues with the plan itself rather than the implementation,
-    say so.
+    - Every finding needs a concrete case: "this input or situation leads
+      to this wrong result". No case, no finding.
+    - Re-read the lines and confirm: the caller exists, the value can
+      really be empty, the code really is unused. Before calling code
+      unused, grep the whole tree, including tests, fixtures, config, and
+      string or dynamic references.
+    - A shortcut marked with a `shortcut:` (or older `ponytail:`) comment
+      that names its limit is a decision, not a finding, unless the
+      expected load already crosses it.
+    - Propose the smallest fix that works. Prefer fixes that delete code.
+      Never add layers, frameworks or config the problem does not need.
+    - Categorize by actual severity. Not everything is Critical, and
+      nitpicks are not Critical. Acknowledge what was done well in one
+      line before the findings.
+    - No style taste, no "consider", no vague worries.
 
     ## Output Format
 
-    ### Strengths
-    [What's well done? Be specific.]
+    Very simple English: short sentences, everyday words. Explain a
+    technical term the first time you use it. This is a report the user
+    asked for, so give it in full.
 
-    ### Issues
+    Start with `What this change does:` in two or three sentences.
 
-    #### Critical (Must Fix)
-    [Bugs, security issues, data loss risks, broken functionality]
+    Then the findings in three groups, most important first, skip empty
+    groups, numbering continuously so the user can say "fix 2 and 5":
 
-    #### Important (Should Fix)
-    [Architecture problems, missing features, poor error handling, test gaps]
+    - **Critical (must fix):** bug, security, data loss, breaks at the
+      expected load.
+    - **Important (should fix):** risky code without a test, real
+      slowness, duplication, a function that mixes jobs, code that should
+      not exist.
+    - **Minor (nice to have):** small speed-ups, shorter forms.
 
-    #### Minor (Nice to Have)
-    [Code style, optimization opportunities, documentation polish]
+    2. **Orders land on the wrong day** (`billing/close_day.py:L40-52`)
+       - **What this is:** At midnight this job closes the day and bills
+         all orders of that day.
+       - **Problem:** It takes "today" from the server clock, which runs in
+         UTC. An order placed at 00:30 in Berlin is billed on the day before.
+       - **Fix:** Compute the day once in the shop's time zone:
+         `datetime.now(ZoneInfo("Europe/Berlin")).date()`. One line, nothing
+         else changes.
+       - **If we skip it:** Late orders show the wrong date, and accounting
+         fixes them by hand.
 
-    For each issue:
-    - File:line reference
-    - What's wrong
-    - Why it matters
-    - How to fix (if not obvious)
+    Then `Declined to judge:` from above, if you set anything aside.
 
-    ### Recommendations
-    [Improvements for code quality, architecture, or process]
+    End with:
+    - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
+    - `Lean: -<N> lines possible.` when lean findings exist.
+    - `Not checked:` one line, if something mattered and you could not
+      check it.
 
-    ### Assessment
-
-    **Ready to merge?** [Yes | No | With fixes]
-
-    **Reasoning:** [1-2 sentence technical assessment]
-
-    ## Critical Rules
-
-    **DO:**
-    - Categorize by actual severity
-    - Be specific (file:line, not vague)
-    - Explain WHY each issue matters
-    - Acknowledge strengths
-    - Give a clear verdict
-
-    **DON'T:**
-    - Say "looks good" without checking
-    - Mark nitpicks as Critical
-    - Give feedback on code you didn't actually read
-    - Be vague ("improve error handling")
-    - Avoid giving a clear verdict
+    Nothing found: `What this change does:`, then `Looks good. Ship.` and
+    one line on what you checked.
 ```
 
 **Placeholders:**
@@ -157,42 +167,30 @@ Subagent (general-purpose):
 - `[BASE_SHA]` — starting commit
 - `[HEAD_SHA]` — ending commit
 
-**Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Recommendations, Assessment
+**Reviewer returns:** what the change does, findings grouped Critical / Important / Minor (numbered, each with what it is, the problem, the fix, and what happens if skipped), Declined to judge, then a Verdict.
 
 ## Example Output
 
 ```
-### Strengths
-- Clean database schema with proper migrations (db.ts:15-42)
-- Comprehensive test coverage (18 tests, all edge cases)
-- Good error handling with fallbacks (summarizer.ts:85-92)
+What this change does: adds a CLI flag for concurrency and validates ISO
+dates in search. Schema and migrations are unchanged.
 
-### Issues
+Important
+2. **Date validation missing** (`search.ts:L25-27`)
+   - **What this is:** search parses a date argument with `new Date()`.
+   - **Problem:** An invalid date becomes `Invalid Date` and the query
+     returns no rows, so the user reads it as "no results".
+   - **Fix:** check `Number.isNaN(date.getTime())` and throw with an
+     example. Three lines, in `search.ts`.
+   - **If we skip it:** users chase a data problem that is a typo.
 
-#### Important
-1. **Missing help text in CLI wrapper**
-   - File: index-conversations:1-31
-   - Issue: No --help flag, users won't discover --concurrency
-   - Fix: Add --help case with usage examples
+Minor
+3. **No progress counter** (`indexer.ts:L130`)
+   - **What this is:** the indexer runs 4 minutes silently.
+   - **Problem:** the user cannot tell it is working.
+   - **Fix:** print `X of Y` every 500 files.
+   - **If we skip it:** people interrupt a run that was fine.
 
-2. **Date validation missing**
-   - File: search.ts:25-27
-   - Issue: Invalid dates silently return no results
-   - Fix: Validate ISO format, throw error with example
-
-#### Minor
-1. **Progress indicators**
-   - File: indexer.ts:130
-   - Issue: No "X of Y" counter for long operations
-   - Impact: Users don't know how long to wait
-
-### Recommendations
-- Add progress reporting for user experience
-- Consider config file for excluded projects (portability)
-
-### Assessment
-
-**Ready to merge: With fixes**
-
-**Reasoning:** Core implementation is solid with good architecture and tests. Important issues (help text, date validation) are easily fixed and don't affect core functionality.
+Verdict: fix 2 first.
+Lean: -12 lines possible.
 ```

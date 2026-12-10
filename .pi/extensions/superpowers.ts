@@ -10,8 +10,10 @@ const extensionDir = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(extensionDir, "../..");
 const skillsDir = resolve(packageRoot, "skills");
 const bootstrapSkillPath = resolve(skillsDir, "using-superpowers", "SKILL.md");
+const ponytailSkillPath = resolve(skillsDir, "ponytail", "SKILL.md");
 
 let cachedBootstrap: string | null | undefined;
+let cachedPonytailRules: string | null | undefined;
 
 export default function superpowersPiExtension(pi: ExtensionAPI) {
 	let injectBootstrap = true;
@@ -22,6 +24,27 @@ export default function superpowersPiExtension(pi: ExtensionAPI) {
 
 	pi.on("session_compact", async () => {
 		injectBootstrap = true;
+	});
+
+	// The ponytail rules are an always-on bias on how much code comes out, not a
+	// skill the model decides to load. Inject them as their own prompt section so
+	// Pi can patch just that section and keep the cached prefix: a straight
+	// systemPrompt replacement is a cache miss on every turn. PONYTAIL_RULES=off
+	// turns this off without uninstalling the package.
+	pi.on("before_agent_start", async (event) => {
+		if (process.env.PONYTAIL_RULES === "off") return;
+
+		const rules = getPonytailRules();
+		if (!rules) return;
+
+		const sections = event?.systemPromptOptions?.sections;
+		if (sections && typeof sections === "object") {
+			sections.ponytail = rules;
+			return;
+		}
+
+		const base = event?.systemPrompt ? `${event.systemPrompt}\n\n` : "";
+		return { systemPrompt: `${base}${rules}` };
 	});
 
 	// Messages returned from a context handler are sent to the provider but never
@@ -73,6 +96,19 @@ ${piToolMapping()}
 		cachedBootstrap = null;
 		return null;
 	}
+}
+
+function getPonytailRules(): string | null {
+	if (cachedPonytailRules !== undefined) return cachedPonytailRules;
+
+	try {
+		const body = stripFrontmatter(readFileSync(ponytailSkillPath, "utf8"));
+		cachedPonytailRules = `<ponytail>\nPONYTAIL MODE ACTIVE — level: full. Switch level: /skill:ponytail lite|full|ultra. Off: "stop ponytail" or "normal mode".\n\n${body}\n</ponytail>`;
+	} catch {
+		cachedPonytailRules = null;
+	}
+
+	return cachedPonytailRules;
 }
 
 function stripFrontmatter(content: string): string {

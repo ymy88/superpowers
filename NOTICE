@@ -1,0 +1,41 @@
+superpowers (personal fork)
+==========================
+
+This repository is a fork of obra/superpowers, extended with the rules and
+review material from DietrichGebert/ponytail. Both projects are MIT licensed.
+
+Third-party notice
+------------------
+
+Portions of this repository are derived from ponytail:
+
+  ponytail
+  Copyright (c) 2026 DietrichGebert
+  https://github.com/DietrichGebert/ponytail
+  MIT License
+
+Those portions are:
+
+  skills/ponytail/SKILL.md          derived from skills/ponytail/SKILL.md
+  skills/ponytail-audit/SKILL.md    copied from skills/ponytail-audit/SKILL.md
+  skills/ponytail-debt/SKILL.md     copied from skills/ponytail-debt/SKILL.md
+
+The rest of this repository is derived from superpowers:
+
+  superpowers
+  Copyright (c) 2025 Jesse Vincent
+  https://github.com/obra/superpowers
+  MIT License
+
+Local changes to ponytail material
+----------------------------------
+
+  - skills/ponytail/SKILL.md drops the test policy and the "a vague request
+    gets the smallest version" sentence. Tests belong to
+    test-driven-development, requirement clarification to brainstorming.
+  - skills/ponytail/SKILL.md adds a "What this skill does not own" section
+    naming the skill that owns each of those jobs.
+  - The reviewer checklist and report format from ponytail-review are merged
+    into skills/requesting-code-review/code-reviewer.md. ponytail-review no
+    longer exists as its own skill.
+  - ponytail-gain and ponytail-help are not carried over.
