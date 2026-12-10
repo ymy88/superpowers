@@ -52,7 +52,7 @@ This is a personal fork of [obra/superpowers](https://github.com/obra/superpower
 
 What changed against upstream superpowers:
 
-- **`ponytail`** is new: an always-on bias toward the smallest change that fully works. On Pi it is injected as a prompt section on every turn; set `PONYTAIL_RULES=off` to disable it without uninstalling the package. On other harnesses it loads as a skill.
+- **`ponytail`** is new: an always-on bias toward the smallest change that fully works. On Pi it is injected as a prompt section on every turn, and on Claude Code by the SessionStart hook; set `PONYTAIL_RULES=off` to disable it without uninstalling. On other harnesses it loads as a skill. Claude Code install: `/plugin marketplace add ymy88/superpowers`, then `/plugin install superpowers@superpowers-ymy88`.
 - **`ponytail-audit`** is new: a whole-repo quality audit, ranked, report only.
 - **`ponytail-debt`** is new: collects `shortcut:` comments into one ledger so a deferral cannot quietly become permanent.
 - **`requesting-code-review`** now carries ponytail's checklist and report format: correctness, risk, behavior under load, missing tests, speed, bloat. Findings are numbered, each says what it is, the problem, the fix, and what happens if skipped, and the report ends with a verdict line.
