@@ -48,6 +48,18 @@ escape_for_json() {
 escape_for_json "$using_superpowers_content"
 session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
 
+# Fork addition: the ponytail rules are always on, same as the pi extension's
+# prompt section. PONYTAIL_RULES=off disables. Frontmatter is stripped with
+# parameter expansion (shortest match up to the closing ---), no subshell.
+ponytail_md="${PLUGIN_ROOT}/skills/ponytail/SKILL.md"
+if [ "${PONYTAIL_RULES:-}" != "off" ] && [ -r "$ponytail_md" ]; then
+  ponytail_content=""
+  IFS= read -r -d '' ponytail_content < "$ponytail_md" || true
+  ponytail_content="${ponytail_content#---$'\n'*$'\n'---$'\n'}"
+  escape_for_json "$ponytail_content"
+  session_context="${session_context}\n\n<ponytail>\nPONYTAIL MODE ACTIVE — level: full. Switch level: superpowers:ponytail lite|full|ultra. Off: \\\"stop ponytail\\\" or \\\"normal mode\\\".\n\n${using_superpowers_escaped}\n</ponytail>"
+fi
+
 # Output context injection as JSON.
 # Cursor hooks expect additional_context (snake_case).
 # Claude Code hooks expect hookSpecificOutput.additionalContext (nested).
